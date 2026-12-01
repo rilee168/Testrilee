@@ -1,0 +1,716 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BY RILEE – GIRCO Retraite</title>
+<style>
+:root{--bg:#eef1f3;--card:#fff;--ink:#1c2733;--mute:#5f6e7c;--line:#d9e0e5;--main:#0f5e73;--mainbg:#e1f0f4;--ok:#1d7a4a;--okbg:#e2f3ea;--warn:#b4531a;--hl:#fff3c4}
+@media(prefers-color-scheme:dark){:root{--bg:#141b21;--card:#1d262e;--ink:#e6ecf0;--mute:#93a3b1;--line:#2f3b45;--main:#5cc0d8;--mainbg:#1b3945;--ok:#6fd49b;--okbg:#1a3527;--warn:#f0a070;--hl:#4a4120}}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 "Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--ink)}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:14px 20px;background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+h1{font-size:20px;margin:0}
+.sub{color:var(--mute);font-size:13px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px 11px}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--main);outline-offset:1px}
+#search{width:300px;max-width:100%}
+button{font:inherit;font-weight:600;border:0;border-radius:8px;padding:8px 12px;cursor:pointer;background:var(--mainbg);color:var(--main)}
+button:hover{filter:brightness(.95)}
+.solid{background:var(--main);color:var(--card)}
+.ok{background:var(--okbg);color:var(--ok)}
+.ghost{background:transparent;color:var(--mute);padding:6px 9px}
+.layout{display:grid;grid-template-columns:200px 1fr 340px;gap:16px;padding:16px 20px;max-width:1500px;margin:auto;align-items:start}
+nav{position:sticky;top:76px;max-height:calc(100vh - 92px);overflow:auto;display:flex;flex-direction:column;gap:3px}
+nav button{text-align:left;background:transparent;color:var(--ink);font-weight:500;display:flex;justify-content:space-between;gap:6px}
+nav button.on{background:var(--main);color:var(--card);font-weight:600}
+nav small{opacity:.7}
+.list{display:flex;flex-direction:column;gap:8px}
+.cat{font-size:13px;font-weight:700;color:var(--mute);margin:12px 2px 2px}
+.row{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--main);border-radius:10px;padding:10px 12px}
+.row:hover{border-color:var(--main)}
+.txt{cursor:pointer}
+.lab{font-size:12px;font-weight:700;color:var(--main)}
+.btns{display:flex;gap:5px}
+mark{background:var(--hl);color:inherit;border-radius:3px}
+aside{position:sticky;top:76px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+aside h2,.add h2{font-size:16px;margin:0 0 8px}
+#note{width:100%;min-height:200px;resize:vertical}
+#spell{max-height:280px;overflow:auto;margin-top:8px}
+#recent{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0;align-items:center}
+#recent button{font-size:13px;padding:5px 10px;border-radius:20px}
+.chk{display:grid;gap:5px;margin:12px 0 0;font-size:14px}
+.chk label{display:flex;gap:8px;align-items:center;cursor:pointer}
+.chk input{width:auto;accent-color:var(--main)}
+.timer{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+#clock{font-variant-numeric:tabular-nums;font-weight:700;font-size:18px;min-width:52px}
+.memo summary{cursor:pointer;font-weight:700}
+.iss{border-top:1px solid var(--line);padding:8px 0;font-size:13px}
+.iss button{font-size:13px;padding:4px 9px;margin:4px 4px 0 0}
+.add{margin:20px 0;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+.addgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.addgrid textarea{grid-column:1/-1;min-height:70px}
+.empty{color:var(--mute);padding:20px;text-align:center}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--card);padding:10px 18px;border-radius:9px;display:none;z-index:9}
+@media(max-width:1000px){.layout{grid-template-columns:1fr}nav{position:static;max-height:none;flex-direction:row;flex-wrap:wrap}aside{position:static;order:-1}header{position:static}}
+@media(max-width:600px){.row{grid-template-columns:1fr}.addgrid{grid-template-columns:1fr}}
+
+.phonegrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin-top:12px}
+.phonecard{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px}
+.phonecard h3{font-size:15px;margin:0 0 8px;color:var(--main)}
+.phonecard p{margin:6px 0;font-size:13px}
+.phonecard a{color:var(--main);font-weight:650}
+.phonenumber{font-size:21px;font-weight:800;margin:5px 0 8px;font-variant-numeric:tabular-nums}
+.phonewarning{margin-top:14px;padding:12px;border:1px solid var(--line);border-left:4px solid var(--warn);border-radius:8px;font-size:13px;background:var(--card)}
+
+</style>
+</head>
+<body>
+<header>
+ <div><h1>BY RILEE – GIRCO Retraite</h1><div class="sub">Clic = copier · « + » = ajouter à la note · <b>/</b> recherche · <b>Entrée</b> copie la 1re phrase · <b>F2</b> note · <b>Tab</b> champ [ ] suivant · <b>Ctrl+Entrée</b> copier la note</div></div>
+ <div class="tools">
+  <input id="search" type="search" placeholder="Rechercher (ex. paiement, mot de passe…)" aria-label="Rechercher">
+  <select id="civ" title="Adapte automatiquement Monsieur/Madame et assuré/assurée" aria-label="Civilité de l'assuré">
+   <option value="n">Monsieur/Madame</option><option value="m">Monsieur</option><option value="f">Madame</option>
+  </select>
+  <button onclick="openTeams()" title="Ouvre Teams dans une fenêtre collée au bord droit de l'écran">Teams</button>
+  <button onclick="exportData()">Exporter</button>
+ </div>
+</header>
+<div class="layout">
+ <nav id="nav" aria-label="Catégories"></nav>
+ <main>
+  <div id="recent"></div>
+  <div class="sub" id="count"></div>
+  <div class="list" id="list"></div>
+
+  <section class="add" id="annuaire-retraite">
+   <h2>📞 Annuaire téléphonique national – Retraite & action sociale</h2>
+   <p class="sub">Numéros publics nationaux ou contacts de caisses complémentaires. Pour les lignes d'action sociale des groupes, vérifier d'abord la caisse d'affiliation de l'assuré : elles ne sont pas interchangeables.</p>
+   <div class="phonegrid">
+    <article class="phonecard">
+     <h3>Assurance retraite – CNAV / Carsat / CGSS</h3>
+     <div class="phonenumber"><a href="tel:3960">3960</a></div>
+     <p><b>Du lundi au vendredi : 8 h – 17 h</b><br>Retraite de base du régime général : carrière, relevé, demande et suivi de retraite, paiement, réversion et action sociale.</p>
+     <p>Depuis l'étranger : <b>+33 9 71 10 39 60</b></p>
+     <a target="_blank" rel="noopener" href="https://www.lassuranceretraite.fr/">lassuranceretraite.fr</a>
+    </article>
+    <article class="phonecard">
+     <h3>Assistance technique espace Assurance retraite</h3>
+     <div class="phonenumber"><a href="tel:0971102010">09 71 10 20 10</a></div>
+     <p><b>Du lundi au vendredi : 8 h – 17 h</b><br>Connexion, identifiant, mot de passe et difficultés techniques de l'espace personnel. Pas pour le suivi d'un dossier retraite.</p>
+    </article>
+    <article class="phonecard">
+     <h3>Agirc-Arrco – Retraite complémentaire salariés du privé</h3>
+     <div class="phonenumber"><a href="tel:0970660660">0 970 660 660</a></div>
+     <p><b>Du lundi au vendredi : 8 h 30 – 18 h</b><br>Points, carrière complémentaire, estimation, demande et suivi de retraite, réversion et orientation vers la caisse.</p>
+     <a target="_blank" rel="noopener" href="https://www.agirc-arrco.fr/">agirc-arrco.fr</a>
+    </article>
+    <article class="phonecard">
+     <h3>CNRACL – Fonctionnaires territoriaux et hospitaliers</h3>
+     <div class="phonenumber"><a href="tel:0556113335">05 56 11 33 35</a></div>
+     <p><b>Du lundi au vendredi : 9 h – 12 h 30 et 13 h 30 – 16 h</b><br>Réglementation, liquidation, simulation, validation et régularisation de carrière.</p>
+     <p>Hotline espace « Ma retraite publique » : <b><a href="tel:0969322442">09 69 32 24 42</a></b> (9 h – 12 h 30 / 13 h 30 – 17 h).</p>
+     <a target="_blank" rel="noopener" href="https://www.cnracl.retraites.fr/">cnracl.retraites.fr</a>
+    </article>
+    <article class="phonecard">
+     <h3>IRCANTEC – Contractuels publics / élus</h3>
+     <div class="phonenumber"><a href="tel:0241052525">02 41 05 25 25</a></div>
+     <p><b>Du lundi au vendredi : 9 h – 17 h</b><br>Informations retraite et démarches IRCANTEC.</p>
+     <p>Serveur vocal pension : <b><a href="tel:0241052400">02 41 05 24 00</a></b> (24 h/24, 7 j/7).</p>
+     <p>Action sociale IRCANTEC : <b><a href="tel:0241052514">02 41 05 25 14</a></b> (horaires spécifiques).</p>
+     <a target="_blank" rel="noopener" href="https://www.ircantec.retraites.fr/">ircantec.retraites.fr</a>
+    </article>
+    <article class="phonecard">
+     <h3>MSA – Salariés et non-salariés agricoles</h3>
+     <div class="phonenumber">Pas de numéro national unique</div>
+     <p>Les coordonnées téléphoniques dépendent de la caisse MSA de l'assuré. Retrouver la caisse et son numéro officiel sur le site national.</p>
+     <a target="_blank" rel="noopener" href="https://www.msa.fr/lfp/contact">Trouver sa MSA – msa.fr/contact</a>
+    </article>
+   </div>
+   <h3 style="margin-top:18px">Action sociale des caisses Agirc-Arrco – lignes dédiées</h3>
+   <p class="sub">À utiliser uniquement après identification de la caisse de retraite complémentaire de l'assuré. Ce sont des contacts de services d'accompagnement social publiés par l'Agirc-Arrco, pas des numéros génériques pour toutes les caisses.</p>
+   <div class="phonegrid">
+    <article class="phonecard"><h3>AG2R LA MONDIALE</h3><div class="phonenumber"><a href="tel:0969361043">09 69 36 10 43</a></div></article>
+    <article class="phonecard"><h3>AGRICA</h3><div class="phonenumber"><a href="tel:0800944333">0 800 944 333</a></div></article>
+    <article class="phonecard"><h3>APICIL</h3><div class="phonenumber"><a href="tel:0426238244">04 26 23 82 44</a></div></article>
+    <article class="phonecard"><h3>AUDIENS</h3><p>Actifs : <a href="tel:0173176726">01 73 17 67 26</a><br>Retraités : <a href="tel:0173173927">01 73 17 39 27</a></p></article>
+    <article class="phonecard"><h3>B2V</h3><div class="phonenumber"><a href="tel:0149073159">01 49 07 31 59</a></div></article>
+    <article class="phonecard"><h3>IRCEM</h3><div class="phonenumber"><a href="tel:0980980990">09 80 98 09 90</a></div></article>
+    <article class="phonecard"><h3>IRP AUTO</h3><div class="phonenumber"><a href="tel:0971001000">097 100 1000</a></div></article>
+    <article class="phonecard"><h3>KLESIA</h3><div class="phonenumber"><a href="tel:0969390054">09 69 39 00 54</a></div></article>
+    <article class="phonecard"><h3>LOURMEL</h3><div class="phonenumber"><a href="tel:0140602060">01 40 60 20 60</a></div></article>
+    <article class="phonecard"><h3>MALAKOFF HUMANIS</h3><div class="phonenumber"><a href="tel:3996">39 96</a></div></article>
+    <article class="phonecard"><h3>PRO BTP</h3><p>Paris-Seine : <a href="tel:0155761530">01 55 76 15 30</a><br>Nord–Pas-de-Calais : <a href="tel:0320123514">03 20 12 35 14</a><br>Grand Est : <a href="tel:0383953992">03 83 95 39 92</a><br>Rhône-Alpes–Bourgogne–Auvergne : <a href="tel:0472421600">04 72 42 16 00</a><br>Méditerranée : <a href="tel:0496207070">04 96 20 70 70</a><br>Sud-Ouest : <a href="tel:0556115619">05 56 11 56 19</a><br>Ouest-Atlantique : <a href="tel:0240381522">02 40 38 15 22</a><br>IDF-Centre : <a href="tel:0140313870">01 40 31 38 70</a><br>Normandie-Picardie : <a href="tel:0235072911">02 35 07 29 11</a></p></article>
+   </div>
+   <div class="phonewarning"><b>Réflexe conseiller :</b> identifier le régime et la caisse exacte avant de communiquer un numéro. Pour une demande d'aide sociale Agirc-Arrco, vérifier la caisse d'appartenance puis orienter vers son service dédié. Ne jamais promettre l'attribution d'une aide : le service social étudie la situation et les conditions d'intervention.</div>
+   <p class="sub" style="margin-top:12px">Sources officielles consultées le 01/12/2026 : Assurance retraite, Agirc-Arrco, CNRACL, IRCANTEC, MSA. Les coordonnées des lignes sociales peuvent évoluer : les vérifier sur le site de la caisse avant transfert.</p>
+  </section>
+
+  <details class="add memo"><summary>Mes repères (mémo perso)</summary>
+   <textarea id="memo" style="width:100%;min-height:150px;margin-top:8px" placeholder="Tes repères : numéros de services, procédures, réponses aux questions fréquentes…" oninput="S.memo=this.value;save()"></textarea>
+   <p class="sub" style="margin:8px 0 0">Enregistré dans ce navigateur uniquement. N'y mets aucune donnée d'assuré.</p>
+  </details>
+  <section class="add">
+   <h2>Ajouter une phrase personnelle</h2>
+   <div class="addgrid">
+    <input id="nc" placeholder="Catégorie (ex. Paiement)" list="cats">
+    <input id="nl" placeholder="Motif court (ex. Retard de paiement)">
+    <textarea id="np" placeholder="Phrase complète…"></textarea>
+   </div>
+   <datalist id="cats"></datalist>
+   <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap"><button class="solid" onclick="addPhrase()">Ajouter</button><button onclick="resetCustom()">Supprimer toutes mes phrases perso</button></div>
+   <p class="sub" style="margin:8px 0 0">Les phrases perso et favoris restent enregistrés dans ce navigateur, sur cet ordinateur. Ne saisis aucune donnée personnelle d'assuré.</p>
+  </section>
+ </main>
+ <aside>
+  <h2>Ma note en cours</h2>
+  <div class="timer"><span class="sub">Durée d'appel</span><span id="clock">0:00</span><button id="tgl" onclick="toggleClock()" title="Démarrer / pause">▶</button><button class="ghost" onclick="resetClock()" title="Remise à zéro">↺</button></div>
+  <textarea id="note" placeholder="Ajoute des phrases avec « + », complète au besoin, puis copie le tout."></textarea>
+  <div style="display:flex;gap:8px;margin-top:8px"><button class="ok" onclick="copyNote()">Copier la note</button><button onclick="schema()" title="Motif / Infos données / Action / Suite">Schéma</button><button onclick="clearNote()">Vider</button></div>
+  <div class="chk" aria-label="Checklist d'appel">
+   <label><input type="checkbox">Identité vérifiée</label>
+   <label><input type="checkbox">Besoin reformulé</label>
+   <label><input type="checkbox">Action réalisée ou demande transmise</label>
+   <label><input type="checkbox">Suite annoncée à l'assuré</label>
+   <label><input type="checkbox">Note relue avant copie</label>
+  </div>
+  <button class="solid" style="width:100%;margin-top:8px" onclick="checkSpelling(true)">Vérifier l'orthographe</button>
+  <div id="spell" aria-live="polite"></div>
+  <p class="sub" style="margin:6px 0 0;font-size:12px">Correction par LanguageTool (service gratuit en ligne) : le texte de la note est envoyé à leurs serveurs.</p>
+  <p class="sub" style="margin:10px 0 0">Adapte chaque formulation à la situation réelle de l'appel. Ne note que les informations communiquées et les actions réellement réalisées.</p>
+ </aside>
+</div>
+<div id="toast"></div>
+<script>
+const BASE=[
+["Suivi de dossier","Avancement","Monsieur/Madame nous contacte ce jour afin de connaître l'état d'avancement de son dossier de retraite."],
+["Suivi de dossier","Documents reçus","Monsieur/Madame souhaite savoir si les documents transmis ont bien été réceptionnés et traités."],
+["Suivi de dossier","Dossier complet","Monsieur/Madame nous contacte afin de savoir si son dossier est complet."],
+["Suivi de dossier","Délai de traitement","Monsieur/Madame souhaite obtenir des informations concernant le délai de traitement de sa demande."],
+["Suivi de dossier","Instruction","Monsieur/Madame sollicite un point sur l'avancement de l'instruction de son dossier."],
+["Documents manquants","Pièces complémentaires","Monsieur/Madame nous contacte concernant une demande de pièces justificatives complémentaires."],
+["Documents manquants","Documents à fournir","Monsieur/Madame souhaite savoir quels documents restent à fournir pour finaliser son dossier."],
+["Documents manquants","Déjà transmis","Monsieur/Madame indique avoir transmis les documents demandés et souhaite connaître leur prise en compte."],
+["Documents manquants","Envoi de justificatifs","Monsieur/Madame nous contacte afin de signaler l'envoi de pièces justificatives."],
+["Demande de retraite","Démarches","Monsieur/Madame nous contacte afin d'obtenir des renseignements sur les démarches à effectuer pour demander sa retraite."],
+["Demande de retraite","Conditions","Monsieur/Madame souhaite connaître les conditions nécessaires pour bénéficier d'un départ à la retraite."],
+["Demande de retraite","Date de départ","Monsieur/Madame sollicite des informations concernant sa date possible de départ à la retraite."],
+["Demande de retraite","Âge légal","Monsieur/Madame souhaite obtenir des précisions concernant l'âge légal de départ."],
+["Demande de retraite","Accompagnement","Monsieur/Madame nous contacte afin d'être accompagné dans ses démarches de demande de retraite."],
+["Paiement","Pension non versée","Monsieur/Madame nous contacte concernant le non-versement de sa pension de retraite."],
+["Paiement","Prochaine date","Monsieur/Madame souhaite connaître la date du prochain paiement de sa pension."],
+["Paiement","Dernier versement manquant","Monsieur/Madame signale ne pas avoir reçu le dernier versement de sa retraite."],
+["Paiement","Montant de pension","Monsieur/Madame souhaite obtenir des explications concernant le montant de sa pension."],
+["Paiement","Écart de versement","Monsieur/Madame nous contacte afin de signaler une différence constatée sur le montant de son versement."],
+["Paiement","Modalités","Monsieur/Madame souhaite connaître les modalités de paiement de sa pension."],
+["Carrière","Relevé de carrière","Monsieur/Madame nous contacte afin d'obtenir des renseignements concernant son relevé de carrière."],
+["Carrière","Période manquante","Monsieur/Madame signale une période d'activité manquante sur son relevé de carrière."],
+["Carrière","Trimestres","Monsieur/Madame souhaite faire le point sur les trimestres enregistrés."],
+["Carrière","Périodes de travail","Monsieur/Madame sollicite des informations concernant la prise en compte de ses périodes de travail."],
+["Carrière","Régularisation","Monsieur/Madame souhaite connaître les démarches nécessaires pour régulariser sa carrière."],
+["Carrière","Anomalie","Monsieur/Madame nous contacte concernant une anomalie constatée sur son relevé de carrière."],
+["Attestations","Attestation de paiement","Monsieur/Madame nous contacte afin d'obtenir une attestation de paiement de sa retraite."],
+["Attestations","Justificatif de pension","Monsieur/Madame souhaite recevoir un justificatif de pension."],
+["Attestations","Document administratif","Monsieur/Madame sollicite l'envoi d'un document administratif."],
+["Attestations","Duplicata","Monsieur/Madame nous contacte afin d'obtenir un duplicata de document."],
+["Attestations","Téléchargement","Monsieur/Madame souhaite connaître les modalités pour télécharger ses documents depuis son espace personnel."],
+["Espace personnel","Accès difficile","Monsieur/Madame nous contacte en raison de difficultés rencontrées pour accéder à son espace personnel."],
+["Espace personnel","Connexion impossible","Monsieur/Madame signale ne pas parvenir à se connecter à son compte."],
+["Espace personnel","Création de compte","Monsieur/Madame souhaite être accompagné dans la création de son espace personnel."],
+["Espace personnel","Mot de passe","Monsieur/Madame nous contacte concernant une difficulté de réinitialisation de son mot de passe."],
+["Espace personnel","Modifier coordonnées","Monsieur/Madame souhaite modifier ses coordonnées personnelles depuis son espace en ligne."],
+["Changement de situation","Coordonnées bancaires","Monsieur/Madame nous contacte afin de signaler un changement de coordonnées bancaires."],
+["Changement de situation","Coordonnées perso","Monsieur/Madame souhaite mettre à jour ses coordonnées personnelles."],
+["Changement de situation","Adresse","Monsieur/Madame nous informe d'un changement d'adresse."],
+["Changement de situation","Situation familiale","Monsieur/Madame souhaite connaître les démarches à effectuer à la suite d'un changement de situation familiale."],
+["Changement de situation","Incidence sur pension","Monsieur/Madame nous contacte afin de signaler un changement de situation susceptible d'avoir une incidence sur sa pension."],
+["Réclamations","Délai trop long","Monsieur/Madame nous contacte afin de faire part de son mécontentement concernant le délai de traitement de son dossier."],
+["Réclamations","Situation anormale","Monsieur/Madame souhaite obtenir des explications concernant une situation qu'il/elle estime anormale."],
+["Réclamations","Absence de réponse","Monsieur/Madame sollicite une intervention concernant l'absence de réponse à sa précédente demande."],
+["Réclamations","Contestation","Monsieur/Madame conteste les informations communiquées concernant son dossier."],
+["Réclamations","Dépôt de réclamation","Monsieur/Madame souhaite déposer une réclamation concernant la gestion de son dossier."],
+["Fin d'appel","Infos communiquées","Les informations demandées ont été communiquées à l'assuré."],
+["Fin d'appel","Démarches expliquées","Les démarches à effectuer ont été expliquées à l'assuré."],
+["Fin d'appel","Délais indicatifs","L'assuré a été informé des délais de traitement indicatifs."],
+["Fin d'appel","Régularisation enregistrée","Une demande de régularisation a été enregistrée."],
+["Fin d'appel","Vérifications nécessaires","Le dossier nécessite des vérifications complémentaires."],
+["Fin d'appel","Justificatifs attendus","L'assuré est invité à transmettre les justificatifs demandés."],
+["Fin d'appel","Orientation","L'assuré a été orienté vers le service compétent."],
+["Fin d'appel","Aucune action","Aucune action complémentaire n'a été effectuée à l'issue de l'appel."],
+["Situations particulières","Appel interrompu","Communication interrompue avant la fin de l'échange."],
+["Situations particulières","Sans réponse","Appel sans réponse de l'assuré."],
+["Situations particulières","Assuré orienté","Assuré orienté vers le service compétent."],
+["Situations particulières","Retour attendu","L'assuré souhaite obtenir un retour concernant sa précédente demande."],
+["Situations particulières","Dossier sans évolution","L'assuré sollicite des précisions concernant l'absence d'évolution de son dossier."],
+["Situations particulières","Appel d'un tiers","Un tiers contacte nos services pour obtenir des renseignements concernant un assuré."]
+].map(p=>({c:p[0],l:p[1],t:p[2],own:false}));
+
+const EXTRA=[
+["Début d'appel","Rappel de l'assuré","Monsieur/Madame nous recontacte à la suite d'un précédent échange avec nos services."],
+["Début d'appel","Suite à un courrier","Monsieur/Madame nous contacte à la suite de la réception d'un courrier de notre part."],
+["Début d'appel","Suite à un e-mail","Monsieur/Madame nous contacte à la suite de la réception d'un e-mail ou d'un message de notre part."],
+["Début d'appel","Premier contact","Il s'agit du premier contact de l'assuré concernant ce sujet."],
+["Début d'appel","Contacts multiples","Monsieur/Madame indique avoir déjà contacté nos services à plusieurs reprises pour le même motif."],
+["Début d'appel","Renseignement général","Monsieur/Madame nous contacte pour une demande de renseignements d'ordre général."],
+["Début d'appel","Motif non précisé","Le motif précis de l'appel n'a pas été communiqué par l'assuré."],
+["Suivi de dossier","Réception de la demande","Monsieur/Madame souhaite savoir si sa demande de retraite a bien été réceptionnée."],
+["Suivi de dossier","Statut du dossier","Monsieur/Madame souhaite connaître le statut actuel de son dossier."],
+["Suivi de dossier","Accusé de réception absent","Monsieur/Madame indique ne pas avoir reçu d'accusé de réception de sa demande."],
+["Suivi de dossier","Date de notification","Monsieur/Madame souhaite connaître la date d'envoi de la notification de sa pension."],
+["Suivi de dossier","Courrier non reçu","Monsieur/Madame indique ne pas avoir reçu le courrier qui lui était annoncé."],
+["Suivi de dossier","Autre régime","Monsieur/Madame souhaite savoir si son dossier a été transmis par un autre régime de retraite."],
+["Suivi de dossier","Relance","Monsieur/Madame effectue une relance concernant une demande déjà formulée."],
+["Suivi de dossier","En cours d'instruction","Le dossier de l'assuré est actuellement en cours d'instruction."],
+["Documents manquants","Mode d'envoi","Monsieur/Madame souhaite savoir comment transmettre ses justificatifs (courrier ou espace personnel)."],
+["Documents manquants","Pièce d'identité","Monsieur/Madame souhaite savoir quelle pièce d'identité doit être fournie."],
+["Documents manquants","RIB","Monsieur/Madame nous contacte concernant la transmission de son relevé d'identité bancaire."],
+["Documents manquants","Attestation employeur","Monsieur/Madame nous contacte concernant la transmission d'une attestation employeur."],
+["Documents manquants","Bulletins de salaire","Monsieur/Madame nous contacte concernant la transmission de bulletins de salaire."],
+["Documents manquants","Notification retraite de base","Monsieur/Madame nous contacte concernant la transmission de sa notification de retraite de base."],
+["Documents manquants","Document introuvable","Monsieur/Madame indique ne pas être en mesure de fournir l'un des documents demandés."],
+["Documents manquants","Déjà fourni","Monsieur/Madame indique avoir déjà fourni le document demandé."],
+["Documents manquants","Délai pour fournir","Monsieur/Madame souhaite connaître le délai dont il/elle dispose pour transmettre les pièces demandées."],
+["Demande de retraite","Quand déposer","Monsieur/Madame souhaite savoir quand déposer sa demande par rapport à la date de départ envisagée."],
+["Demande de retraite","Estimation de pension","Monsieur/Madame souhaite obtenir une estimation du montant de sa future pension."],
+["Demande de retraite","Départ anticipé","Monsieur/Madame sollicite des informations concernant les possibilités de départ anticipé."],
+["Demande de retraite","Taux plein","Monsieur/Madame souhaite obtenir des précisions concernant les conditions d'un départ à taux plein."],
+["Demande de retraite","Demande distincte","Monsieur/Madame souhaite savoir s'il/elle doit effectuer une demande distincte pour sa retraite complémentaire."],
+["Demande de retraite","Date d'effet","Monsieur/Madame souhaite connaître la date d'effet de sa pension."],
+["Demande de retraite","Modifier la demande","Monsieur/Madame souhaite modifier sa demande de retraite."],
+["Demande de retraite","Annuler la demande","Monsieur/Madame souhaite annuler sa demande de retraite."],
+["Demande de retraite","Résidence à l'étranger","Monsieur/Madame souhaite connaître les démarches à effectuer pour une retraite avec résidence à l'étranger."],
+["Demande de retraite","Repousser sa retraite","Monsieur/Madame souhaite connaître les démarches à effectuer pour repousser sa retraite."],
+["Paiement","Premier paiement","Monsieur/Madame souhaite connaître la date de son premier paiement de pension."],
+["Paiement","Périodicité","Monsieur/Madame souhaite connaître la périodicité de versement de sa pension."],
+["Paiement","Trop-perçu","Monsieur/Madame nous contacte concernant un trop-perçu."],
+["Paiement","Rappel de pension","Monsieur/Madame souhaite obtenir des explications concernant un rappel de pension."],
+["Paiement","Baisse du montant","Monsieur/Madame constate une baisse du montant de sa pension et souhaite en connaître la raison."],
+["Paiement","Revalorisation","Monsieur/Madame souhaite obtenir des informations concernant la revalorisation de sa pension."],
+["Paiement","Mauvais compte","Monsieur/Madame signale que son versement a été effectué sur un compte bancaire qui n'est plus le sien."],
+["Paiement","Rejet de virement","Monsieur/Madame nous contacte concernant le rejet d'un virement."],
+["Paiement","Suspension","Monsieur/Madame souhaite connaître la raison de la suspension du paiement de sa pension."],
+["Paiement","Relevé de paiement","Monsieur/Madame indique ne pas avoir reçu son relevé de paiement."],
+["Paiement","Retard du 1er versement","Monsieur/Madame signale un retard dans le premier versement de sa pension."],
+["Paiement","Paiement à l'étranger","Monsieur/Madame nous contacte concernant le versement de sa pension sur un compte à l'étranger."],
+["Calcul de la pension","Points inscrits","Monsieur/Madame souhaite obtenir des explications concernant le nombre de points inscrits sur son compte."],
+["Calcul de la pension","Points manquants","Monsieur/Madame signale une absence de points sur une période d'activité."],
+["Calcul de la pension","Valeur du point","Monsieur/Madame souhaite obtenir des informations concernant la valeur du point."],
+["Calcul de la pension","Détail du calcul","Monsieur/Madame demande le détail du calcul de sa pension."],
+["Calcul de la pension","Majoration enfants","Monsieur/Madame souhaite obtenir des informations concernant les majorations pour enfants."],
+["Calcul de la pension","Minoration temporaire","Monsieur/Madame souhaite des explications concernant l'application d'un coefficient de minoration sur sa pension."],
+["Calcul de la pension","Montant brut / net","Monsieur/Madame souhaite comprendre la différence entre le montant brut et le montant net de sa pension."],
+["Calcul de la pension","Points gratuits","Monsieur/Madame s'interroge sur l'attribution de points pour des périodes non travaillées (chômage, maladie, maternité)."],
+["Calcul de la pension","Simulation","Monsieur/Madame souhaite savoir comment effectuer une simulation du montant de sa pension."],
+["Carrière","Chômage","Monsieur/Madame s'interroge sur la prise en compte de ses périodes de chômage."],
+["Carrière","Maladie / maternité","Monsieur/Madame s'interroge sur la prise en compte de ses périodes de maladie ou de maternité."],
+["Carrière","Employeur disparu","Monsieur/Madame indique que l'un de ses anciens employeurs n'existe plus et souhaite faire valoir ses droits."],
+["Carrière","Activité à l'étranger","Monsieur/Madame nous contacte concernant une période d'activité exercée à l'étranger."],
+["Carrière","Changement de nom","Monsieur/Madame signale un changement de nom pouvant impacter son relevé de carrière."],
+["Carrière","Obtenir le relevé de points","Monsieur/Madame souhaite savoir comment obtenir son relevé de points."],
+["Carrière","Employeur à régulariser","Monsieur/Madame souhaite savoir comment faire régulariser une période par son ancien employeur."],
+["Réversion et décès","Décès d'un assuré","Monsieur/Madame nous informe du décès d'un assuré."],
+["Réversion et décès","Démarches après décès","Monsieur/Madame souhaite connaître les démarches à effectuer à la suite du décès de son conjoint."],
+["Réversion et décès","Demande de réversion","Monsieur/Madame nous contacte afin d'effectuer une demande de pension de réversion."],
+["Réversion et décès","Conditions de réversion","Monsieur/Madame souhaite connaître les conditions pour bénéficier d'une pension de réversion."],
+["Réversion et décès","Pièces pour réversion","Monsieur/Madame souhaite savoir quels documents fournir pour une demande de pension de réversion."],
+["Réversion et décès","Suivi de réversion","Monsieur/Madame souhaite connaître l'avancement de sa demande de pension de réversion."],
+["Réversion et décès","Pension après décès","Monsieur/Madame nous contacte concernant le versement de la pension après le décès de l'assuré."],
+["Réversion et décès","Acte de décès","Monsieur/Madame souhaite savoir si l'acte de décès doit être transmis."],
+["Cumul et reprise d'activité","Cumul emploi-retraite","Monsieur/Madame souhaite obtenir des informations concernant le cumul emploi-retraite."],
+["Cumul et reprise d'activité","Retraite progressive","Monsieur/Madame souhaite obtenir des informations concernant la retraite progressive."],
+["Cumul et reprise d'activité","Reprise d'activité","Monsieur/Madame souhaite savoir si sa reprise d'activité a une incidence sur sa pension."],
+["Cumul et reprise d'activité","Déclaration d'activité","Monsieur/Madame souhaite savoir comment déclarer une activité professionnelle depuis son départ à la retraite."],
+["Cumul et reprise d'activité","Nouveaux points","Monsieur/Madame souhaite savoir si son activité après la liquidation de sa retraite lui permet d'acquérir de nouveaux points."],
+["Fiscalité et prélèvements","Prélèvement à la source","Monsieur/Madame souhaite obtenir des informations concernant le prélèvement à la source appliqué sur sa pension."],
+["Fiscalité et prélèvements","Taux de prélèvement","Monsieur/Madame souhaite connaître le taux de prélèvement qui lui est appliqué."],
+["Fiscalité et prélèvements","Modifier le taux","Monsieur/Madame souhaite savoir comment modifier son taux de prélèvement."],
+["Fiscalité et prélèvements","Prélèvements sociaux","Monsieur/Madame souhaite obtenir des explications concernant les prélèvements sociaux appliqués sur sa pension."],
+["Fiscalité et prélèvements","Taux réduit / exonération","Monsieur/Madame souhaite savoir si un justificatif doit être transmis pour bénéficier d'un taux réduit ou d'une exonération."],
+["Fiscalité et prélèvements","Attestation fiscale","Monsieur/Madame nous contacte afin d'obtenir son attestation fiscale."],
+["Fiscalité et prélèvements","Fiscalité à l'étranger","Monsieur/Madame réside à l'étranger et s'interroge sur la fiscalité de sa pension."],
+["Fiscalité et prélèvements","Avis d'imposition","Monsieur/Madame s'interroge sur la prise en compte de sa pension dans son avis d'imposition."],
+["Attestations","Certificat de vie","Monsieur/Madame nous contacte concernant la transmission d'un certificat de vie."],
+["Attestations","Notification de pension","Monsieur/Madame souhaite obtenir une copie de sa notification de pension."],
+["Attestations","Relevé de points","Monsieur/Madame souhaite recevoir son relevé de points."],
+["Attestations","Pour un tiers (banque, bailleur)","Monsieur/Madame a besoin d'un justificatif de revenus pour un dossier auprès d'un organisme tiers (banque, bailleur…)."],
+["Attestations","Attestation non reçue","Monsieur/Madame indique ne pas avoir reçu l'attestation précédemment demandée."],
+["Attestations","Copie de courrier","Monsieur/Madame souhaite obtenir la copie d'un courrier précédemment envoyé."],
+["Espace personnel","Identifiant oublié","Monsieur/Madame ne parvient pas à retrouver son identifiant de connexion."],
+["Espace personnel","Code non reçu","Monsieur/Madame indique ne pas recevoir le code de validation nécessaire à sa connexion."],
+["Espace personnel","Compte bloqué","Monsieur/Madame signale que son compte est bloqué à la suite de plusieurs tentatives de connexion."],
+["Espace personnel","Changement d'e-mail","Monsieur/Madame souhaite modifier l'adresse e-mail associée à son espace personnel."],
+["Espace personnel","Document non téléchargeable","Monsieur/Madame signale ne pas parvenir à télécharger un document depuis son espace personnel."],
+["Espace personnel","Consulter ses paiements","Monsieur/Madame souhaite savoir comment consulter ses paiements en ligne."],
+["Espace personnel","Navigateur / appareil","Monsieur/Madame rencontre une difficulté technique liée à son navigateur ou à son appareil."],
+["Changement de situation","Téléphone","Monsieur/Madame nous informe d'un changement de numéro de téléphone."],
+["Changement de situation","E-mail","Monsieur/Madame nous informe d'un changement d'adresse e-mail."],
+["Changement de situation","Mariage / PACS","Monsieur/Madame nous informe d'un mariage ou d'un PACS."],
+["Changement de situation","Divorce / séparation","Monsieur/Madame nous informe d'un divorce ou d'une séparation."],
+["Changement de situation","Départ à l'étranger","Monsieur/Madame nous informe de son départ pour l'étranger."],
+["Changement de situation","Retour en France","Monsieur/Madame nous informe de son retour en France."],
+["Changement de situation","Changement de nom","Monsieur/Madame nous informe d'un changement de nom."],
+["Changement de situation","Protection juridique","Monsieur/Madame nous informe de la mise en place d'une mesure de protection juridique."],
+["Mandataire et tiers","Conjoint","Le conjoint de l'assuré nous contacte pour obtenir des renseignements."],
+["Mandataire et tiers","Enfant / proche","Un enfant ou un proche de l'assuré nous contacte pour obtenir des renseignements."],
+["Mandataire et tiers","Représentant légal","Le représentant légal de l'assuré nous contacte pour le compte de ce dernier."],
+["Mandataire et tiers","Sans mandat","Le tiers ne dispose pas de mandat : aucune information confidentielle n'a été communiquée."],
+["Mandataire et tiers","Mandat à fournir","Le tiers est invité à transmettre un mandat ou à faire rappeler l'assuré directement."],
+["Mandataire et tiers","Assuré présent en ligne","L'assuré est présent sur la ligne et autorise expressément le tiers à échanger avec nos services."],
+["Mandataire et tiers","Notaire","Un notaire nous contacte dans le cadre d'une succession."],
+["Mandataire et tiers","Organisme tiers","Un organisme tiers (banque, assurance, administration) nous contacte concernant un assuré."],
+["Réclamations","Erreur de traitement","Monsieur/Madame signale une erreur dans le traitement de son dossier."],
+["Réclamations","Insatisfaction échange précédent","Monsieur/Madame fait part de son insatisfaction à la suite d'un précédent échange avec nos services."],
+["Réclamations","Aucune résolution","Monsieur/Madame indique avoir contacté nos services à plusieurs reprises sans obtenir de résolution."],
+["Réclamations","Difficultés financières","Monsieur/Madame indique rencontrer des difficultés financières en raison de la situation de son dossier."],
+["Réclamations","Demande de responsable","Monsieur/Madame souhaite parler à un responsable."],
+["Réclamations","Rappel par un responsable","Monsieur/Madame demande à être rappelé par un responsable."],
+["Réclamations","Procédure de réclamation","Monsieur/Madame souhaite connaître la procédure pour déposer une réclamation ou saisir le médiateur."],
+["Réclamations","Courrier incompréhensible","Monsieur/Madame souhaite obtenir des explications concernant un courrier qu'il/elle n'a pas compris."],
+["Réclamations","Trop-perçu contesté","Monsieur/Madame conteste la demande de remboursement d'un trop-perçu."],
+["Réclamations","Montant contesté","Monsieur/Madame conteste le montant de sa pension."],
+["Rappel et suivi interne","Rappel programmé","Un rappel a été programmé à la demande de l'assuré."],
+["Rappel et suivi interne","Rappel sous délai","L'assuré a été informé qu'il sera recontacté dans les meilleurs délais."],
+["Rappel et suivi interne","Transmis au gestionnaire","Le dossier a été transmis au service gestionnaire pour traitement."],
+["Rappel et suivi interne","Relance du gestionnaire","Une relance a été effectuée auprès du service gestionnaire."],
+["Rappel et suivi interne","Demande transmise","Une demande a été transmise au service compétent pour traitement."],
+["Rappel et suivi interne","Escalade","La situation a été remontée à un référent pour analyse."],
+["Rappel et suivi interne","En attente de pièces","Le dossier est en attente de la réception des pièces demandées."],
+["Rappel et suivi interne","Modification effectuée","La modification demandée par l'assuré a été enregistrée dans son dossier."],
+["Fin d'appel","Courrier à venir","L'assuré a été informé qu'un courrier de confirmation lui sera adressé."],
+["Fin d'appel","Document envoyé","Le document demandé a été adressé à l'assuré."],
+["Fin d'appel","Accompagnement espace personnel","L'assuré a été accompagné pas à pas dans l'utilisation de son espace personnel."],
+["Fin d'appel","Consulter l'espace perso","L'assuré est invité à consulter son espace personnel pour suivre l'évolution de son dossier."],
+["Fin d'appel","Rappeler si besoin","L'assuré est invité à recontacter nos services en l'absence de nouvelles dans les délais indiqués."],
+["Fin d'appel","Coordonnées du service","Les coordonnées du service compétent ont été communiquées à l'assuré."],
+["Fin d'appel","Informations comprises","L'assuré a indiqué avoir compris les informations communiquées."],
+["Fin d'appel","Pas d'info par téléphone","L'assuré a été informé que certaines informations ne peuvent pas être communiquées par téléphone."],
+["Fin d'appel","Assuré satisfait","L'assuré s'est déclaré satisfait de l'échange."],
+["Fin d'appel","Pièces à envoyer","La liste des pièces à fournir a été communiquée à l'assuré."],
+["Situations particulières","Mauvaise ligne","Échange difficile en raison de la qualité de la ligne téléphonique."],
+["Situations particulières","Difficulté de compréhension","L'assuré rencontre des difficultés de compréhension : les informations ont été reformulées."],
+["Situations particulières","Langue étrangère","L'assuré rencontre des difficultés d'expression en français."],
+["Situations particulières","Propos inappropriés","L'assuré a tenu des propos inappropriés : un rappel du cadre de l'échange a été effectué."],
+["Situations particulières","Appel interrompu (propos)","Appel interrompu à la suite de propos inappropriés, après avertissement."],
+["Situations particulières","Situation de détresse","L'assuré fait part d'une situation de détresse : il a été orienté vers l'interlocuteur adapté."],
+["Situations particulières","Autre organisme","La demande relève d'un autre organisme : l'assuré a été orienté en conséquence."],
+["Situations particulières","Non concerné","L'assuré n'est pas concerné par notre institution."],
+["Situations particulières","Appel doublon","Appel en doublon d'un précédent contact."],
+["Situations particulières","Renseignement général sans dossier","Demande d'information générale sans lien avec un dossier en cours."],
+["À compléter","Prochain paiement","Le prochain paiement est prévu le [date]."],
+["À compléter","Délai communiqué","Un délai de traitement indicatif a été communiqué à l'assuré : [délai]."],
+["À compléter","Dossier déposé le","Monsieur/Madame indique avoir déposé son dossier le [date]."],
+["À compléter","Documents attendus","Documents attendus : [liste des pièces]."],
+["À compléter","Pièces reçues","Pièces reçues le [date] : [liste des pièces]."],
+["À compléter","Bancaires enregistrées","Le changement de coordonnées bancaires a été pris en compte le [date]."],
+["À compléter","Adresse prise en compte","Le changement d'adresse a été pris en compte le [date]."],
+["À compléter","Rappel prévu","Un rappel est prévu le [date] à [heure]."],
+["À compléter","Transmis au service","Le dossier a été transmis au service [nom du service] le [date]."],
+["À compléter","Courrier envoyé","Un courrier a été envoyé le [date] concernant [objet]."],
+["À compléter","Date de départ envisagée","Monsieur/Madame envisage un départ à la retraite le [date]."],
+["À compléter","Réclamation enregistrée","Une réclamation a été enregistrée le [date] concernant [objet]."],
+["À compléter","Écart de versement","Écart constaté sur le versement du [date] : [montant constaté] au lieu de [montant attendu]."],
+["À compléter","Motif libre","Monsieur/Madame nous contacte concernant [motif]."],
+["Avant la retraite","Relevé de points actif","Monsieur/Madame, encore en activité, souhaite consulter son relevé de points."],
+["Avant la retraite","Points acquis à ce jour","Monsieur/Madame souhaite connaître le nombre de points acquis à ce jour."],
+["Avant la retraite","Estimation future retraite","Monsieur/Madame souhaite obtenir une estimation de sa future retraite complémentaire."],
+["Avant la retraite","Rendez-vous retraite","Monsieur/Madame souhaite savoir comment obtenir un entretien conseil sur sa retraite."],
+["Avant la retraite","Préparer son départ","Monsieur/Madame prépare son départ à la retraite et souhaite connaître les étapes à anticiper."],
+["Avant la retraite","Points supplémentaires","Monsieur/Madame s'interroge sur la possibilité d'acquérir des points supplémentaires."],
+["Avant la retraite","Temps partiel","Monsieur/Madame s'interroge sur l'incidence d'un temps partiel sur ses points de retraite."],
+["Avant la retraite","Chômage à venir","Monsieur/Madame s'interroge sur l'incidence d'une période de chômage à venir sur ses droits."],
+["Avant la retraite","Plusieurs employeurs","Monsieur/Madame souhaite connaître les points acquis auprès de ses différents employeurs."],
+["Avant la retraite","Activité manquante avant départ","Monsieur/Madame souhaite savoir comment signaler une période d'activité manquante avant son départ."],
+["Avant la retraite","Fin de contrat","Monsieur/Madame s'interroge sur l'incidence d'une fin de contrat de travail sur son départ à la retraite."],
+["Départs particuliers","Invalidité vers retraite","Monsieur/Madame est en invalidité et s'interroge sur le passage à la retraite."],
+["Départs particuliers","Inaptitude","Monsieur/Madame s'interroge sur un départ à la retraite pour inaptitude au travail."],
+["Départs particuliers","Handicap","Monsieur/Madame souhaite des informations concernant un départ à la retraite pour handicap."],
+["Départs particuliers","Carrière longue","Monsieur/Madame souhaite des informations concernant un départ pour carrière longue."],
+["Départs particuliers","Pension d'invalidité","Monsieur/Madame s'interroge sur l'incidence de sa pension d'invalidité sur sa retraite complémentaire."],
+["Départs particuliers","Arrêt maladie","Monsieur/Madame est en arrêt maladie à l'approche de son départ et s'interroge sur les démarches."],
+["Départs particuliers","Pension de base","Monsieur/Madame perçoit une pension de retraite de base et s'interroge sur l'articulation avec sa retraite complémentaire."],
+["Départs particuliers","Départ à date précise","Monsieur/Madame souhaite partir à une date précise et demande les délais à respecter."],
+["Départs particuliers","Départ imminent","Monsieur/Madame souhaite partir à la retraite prochainement et demande les démarches à engager en priorité."],
+["Carrières mixtes et étranger","Plusieurs régimes","Monsieur/Madame a cotisé auprès de plusieurs régimes et s'interroge sur la coordination de ses demandes."],
+["Carrières mixtes et étranger","Salarié et indépendant","Monsieur/Madame a exercé en tant que salarié et en tant qu'indépendant et s'interroge sur ses droits."],
+["Carrières mixtes et étranger","Régime spécial","Monsieur/Madame a relevé d'un régime spécial et s'interroge sur ses droits en retraite complémentaire."],
+["Carrières mixtes et étranger","Activité à l'étranger","Monsieur/Madame a exercé à l'étranger et souhaite savoir si cette activité ouvre des droits."],
+["Carrières mixtes et étranger","Frontalier","Monsieur/Madame a travaillé dans un pays frontalier et s'interroge sur la prise en compte de cette période."],
+["Carrières mixtes et étranger","Pension depuis l'étranger","Monsieur/Madame souhaite savoir comment percevoir sa pension depuis l'étranger."],
+["Carrières mixtes et étranger","Pension étrangère","Monsieur/Madame perçoit une pension d'un autre pays et s'interroge sur son incidence."],
+["Carrières mixtes et étranger","Convention internationale","Monsieur/Madame s'interroge sur l'application d'une convention internationale à sa situation."],
+["Aides et difficultés","Aides retraités","Monsieur/Madame souhaite connaître les aides disponibles pour les retraités."],
+["Aides et difficultés","Action sociale","Monsieur/Madame sollicite une aide d'action sociale."],
+["Aides et difficultés","Difficultés financières","Monsieur/Madame fait état de difficultés financières et souhaite connaître les possibilités d'aide."],
+["Aides et difficultés","Échelonnement","Monsieur/Madame demande un échelonnement du remboursement d'un trop-perçu."],
+["Aides et difficultés","Aide exceptionnelle","Monsieur/Madame souhaite connaître les modalités de demande d'une aide exceptionnelle."],
+["Aides et difficultés","Aide à l'autonomie","Monsieur/Madame souhaite des informations sur les services d'aide à domicile ou à l'autonomie."],
+["Aides et difficultés","Saisie ou opposition","Monsieur/Madame nous contacte concernant une saisie ou une opposition sur sa pension."],
+["Aides et difficultés","Orientation action sociale","L'assuré a été orienté vers le service d'action sociale."],
+["Aides et difficultés","Recours gracieux","Monsieur/Madame souhaite connaître les possibilités de recours gracieux."],
+["Contestation et recours","Contestation de décision","Monsieur/Madame conteste la décision qui lui a été notifiée."],
+["Contestation et recours","Délai de recours","Monsieur/Madame souhaite connaître les délais pour contester une décision."],
+["Contestation et recours","Former un recours","Monsieur/Madame souhaite savoir comment former un recours."],
+["Contestation et recours","Réexamen","Monsieur/Madame demande le réexamen de son dossier."],
+["Contestation et recours","Refus de pension","Monsieur/Madame conteste un refus concernant sa pension."],
+["Contestation et recours","Refus de réversion","Monsieur/Madame conteste un refus concernant sa demande de réversion."],
+["Contestation et recours","Période refusée","Monsieur/Madame conteste le rejet de la prise en compte d'une période de carrière."],
+["Contestation et recours","Copie du calcul","Monsieur/Madame demande une copie des éléments ayant servi au calcul de sa pension."],
+["Contestation et recours","Réponse écrite","Monsieur/Madame demande une réponse écrite de nos services."],
+["Contestation et recours","Voies de recours expliquées","Les voies de recours ont été expliquées à l'assuré."],
+["Sécurité et données","Message suspect","Monsieur/Madame signale avoir reçu un message ou un appel suspect se réclamant de notre organisme."],
+["Sécurité et données","Crainte de fraude","Monsieur/Madame craint une tentative de fraude."],
+["Sécurité et données","Données bancaires transmises","Monsieur/Madame signale avoir communiqué des informations bancaires à un interlocuteur suspect."],
+["Sécurité et données","Authenticité d'un courrier","Monsieur/Madame souhaite vérifier l'authenticité d'un courrier reçu."],
+["Sécurité et données","Conseil de prudence","L'assuré a été informé de ne jamais communiquer ses données personnelles ou bancaires à un interlocuteur non identifié."],
+["Sécurité et données","Signalement de fraude","Une suspicion de fraude a été signalée au service compétent."],
+["Sécurité et données","Usurpation d'identité","Monsieur/Madame signale une possible usurpation d'identité."],
+["Sécurité et données","Accès aux données","Monsieur/Madame souhaite exercer son droit d'accès à ses données personnelles."],
+["Sécurité et données","Rectification des données","Monsieur/Madame souhaite faire rectifier ses données personnelles."],
+["Sécurité et données","Suppression des données","Monsieur/Madame souhaite savoir comment demander la suppression de ses données."],
+["Sécurité et données","Démarchage","Monsieur/Madame souhaite ne plus recevoir de sollicitations de notre part."],
+["Accessibilité","Peu à l'aise avec le numérique","Monsieur/Madame est peu à l'aise avec le numérique et souhaite effectuer ses démarches autrement."],
+["Accessibilité","Courrier papier","Monsieur/Madame souhaite recevoir ses documents par courrier postal."],
+["Accessibilité","Choix papier ou numérique","Monsieur/Madame souhaite modifier son choix entre courrier papier et courrier dématérialisé."],
+["Accessibilité","Difficultés d'audition","Monsieur/Madame rencontre des difficultés d'audition : l'échange a été adapté."],
+["Accessibilité","Difficultés visuelles","Monsieur/Madame souhaite des documents adaptés à un handicap visuel."],
+["Accessibilité","Aide d'un proche","Monsieur/Madame souhaite se faire aider d'un proche pour ses démarches."],
+["Accessibilité","Aide à la lecture","L'assuré a été accompagné dans la compréhension d'un courrier reçu."],
+["Accessibilité","Vocabulaire d'un courrier","Monsieur/Madame demande des explications sur les termes employés dans un courrier."],
+["Accessibilité","Accompagnement en personne","Monsieur/Madame souhaite être accompagné en personne dans ses démarches."],
+["Rendez-vous et contacts","Prendre rendez-vous","Monsieur/Madame souhaite prendre rendez-vous (téléphone, agence ou visio)."],
+["Rendez-vous et contacts","Horaires d'accueil","Monsieur/Madame souhaite connaître les horaires d'accueil."],
+["Rendez-vous et contacts","Point d'accueil","Monsieur/Madame souhaite connaître l'adresse d'un point d'accueil."],
+["Rendez-vous et contacts","Adresse postale","Monsieur/Madame souhaite les coordonnées postales pour adresser un courrier."],
+["Rendez-vous et contacts","Contact dédié","Monsieur/Madame souhaite disposer d'un contact dédié pour le suivi de son dossier."],
+["Rendez-vous et contacts","Adresse e-mail","Monsieur/Madame souhaite connaître l'adresse e-mail de contact."],
+["Rendez-vous et contacts","Rendez-vous proposé","Un rendez-vous a été proposé à l'assuré."],
+["Rendez-vous et contacts","Rendez-vous fixé","Un rendez-vous a été fixé avec l'assuré."],
+["Appels sortants","Assuré joint","Appel sortant : l'assuré a été joint et l'échange a été réalisé."],
+["Appels sortants","Message laissé","Appel sortant : message laissé sur le répondeur de l'assuré."],
+["Appels sortants","Injoignable n°1","Appel sortant : assuré injoignable (tentative n°1)."],
+["Appels sortants","Injoignable n°2","Appel sortant : assuré injoignable (tentative n°2)."],
+["Appels sortants","Injoignable n°3","Appel sortant : assuré injoignable (tentative n°3)."],
+["Appels sortants","Numéro erroné","Appel sortant : numéro erroné ou non attribué."],
+["Appels sortants","Rappeler plus tard","Appel sortant : l'assuré demande à être rappelé à un autre moment."],
+["Appels sortants","Interlocuteur non assuré","Appel sortant : l'interlocuteur n'est pas l'assuré, aucune information n'a été communiquée."],
+["Appels sortants","Refus d'échange","Appel sortant : l'assuré ne souhaite pas poursuivre l'échange."],
+["Appels sortants","Rappel à la demande","Rappel effectué à la demande de l'assuré."],
+["Appels sortants","Plus de rappel téléphonique","L'assuré ne souhaite plus être recontacté par téléphone."],
+["Employeurs et cotisations","Déclaration de cotisations","Un employeur nous contacte concernant une déclaration de cotisations."],
+["Employeurs et cotisations","Régularisation de cotisations","Un employeur souhaite régulariser des cotisations."],
+["Employeurs et cotisations","Appel de cotisations","Un employeur s'interroge sur un appel de cotisations reçu."],
+["Employeurs et cotisations","Paiement des cotisations","Un employeur souhaite connaître les modalités de paiement de ses cotisations."],
+["Employeurs et cotisations","Cessation d'activité","Un employeur signale la cessation de son activité."],
+["Employeurs et cotisations","Cotisations non versées","Un salarié signale que son employeur n'a pas versé ses cotisations."],
+["Employeurs et cotisations","Embauche d'un retraité","Un employeur s'interroge sur l'embauche d'un salarié déjà retraité."],
+["Employeurs et cotisations","Service entreprises","Un employeur souhaite les coordonnées du service dédié aux entreprises."],
+["Employeurs et cotisations","Attestation employeur","Un employeur nous contacte afin d'obtenir une attestation."],
+["Hors périmètre","Mutuelle","L'assuré appelle au sujet de sa complémentaire santé : orientation vers l'interlocuteur dédié."],
+["Hors périmètre","Prévoyance","L'assuré appelle au sujet de sa prévoyance : orientation vers l'interlocuteur dédié."],
+["Hors périmètre","Retraite de base","L'assuré appelle au sujet de sa retraite de base : orientation vers l'organisme compétent."],
+["Hors périmètre","Épargne retraite","L'assuré appelle au sujet d'une épargne ou d'une retraite supplémentaire : orientation vers l'interlocuteur dédié."],
+["Hors périmètre","Autre régime","L'assuré appelle au sujet d'un autre régime de retraite : orientation vers l'organisme compétent."],
+["Hors périmètre","Impôts, CAF, Sécurité sociale","L'assuré appelle au sujet d'une autre administration : orientation vers l'organisme compétent."],
+["Hors périmètre","Demande hors périmètre","La demande ne relève pas de notre périmètre : l'assuré a été orienté."],
+["Hors périmètre","Coordonnées communiquées","Les coordonnées de l'organisme compétent ont été communiquées à l'assuré."],
+["Début d'appel","Sans références","L'assuré ne dispose pas de ses références de dossier."],
+["Début d'appel","Conseiller précis","Monsieur/Madame demande à échanger avec le conseiller qui a déjà traité son dossier."],
+["Début d'appel","Demande urgente","Monsieur/Madame indique que sa demande est urgente."],
+["Suivi de dossier","Étapes restantes","Monsieur/Madame souhaite connaître les étapes restantes avant le premier paiement."],
+["Suivi de dossier","Interlocuteur du dossier","Monsieur/Madame souhaite savoir à qui s'adresser pour le suivi de son dossier."],
+["Suivi de dossier","Sans nouvelles","Monsieur/Madame indique ne pas avoir de nouvelles de son dossier depuis plusieurs semaines."],
+["Suivi de dossier","Attente autre organisme","Monsieur/Madame souhaite savoir si son dossier est en attente d'une information d'un autre organisme."],
+["Suivi de dossier","Demande de pièces en cours","Monsieur/Madame souhaite savoir si une demande de pièces est en cours sur son dossier."],
+["Suivi de dossier","Motif de refus","Monsieur/Madame souhaite connaître le motif d'un refus qui lui a été notifié."],
+["Documents manquants","Justificatif de domicile","Monsieur/Madame nous contacte concernant la transmission d'un justificatif de domicile."],
+["Documents manquants","Livret de famille","Monsieur/Madame nous contacte concernant la transmission de son livret de famille."],
+["Documents manquants","Documents illisibles","Monsieur/Madame indique que les documents transmis ont été signalés comme illisibles."],
+["Documents manquants","Document non accepté","Monsieur/Madame souhaite savoir pourquoi un document transmis n'a pas été accepté."],
+["Documents manquants","Adresse d'envoi","Monsieur/Madame souhaite connaître l'adresse postale pour envoyer ses documents."],
+["Paiement","Versement en double","Monsieur/Madame signale avoir reçu un versement en double."],
+["Paiement","Versement inattendu","Monsieur/Madame signale avoir reçu un versement inattendu de nos services."],
+["Paiement","Autre compte","Monsieur/Madame souhaite recevoir sa pension sur un autre compte bancaire."],
+["Paiement","Jour de versement","Monsieur/Madame souhaite connaître le jour du mois où sa pension est versée."],
+["Paiement","Versement exceptionnel","Monsieur/Madame souhaite le détail d'un versement exceptionnel."],
+["Paiement","Régularisation rétroactive","Monsieur/Madame souhaite des explications concernant une régularisation rétroactive de sa pension."],
+["Calcul de la pension","Écart estimation / notification","Monsieur/Madame souhaite comprendre l'écart entre l'estimation reçue et le montant notifié de sa pension."],
+["Calcul de la pension","Mode de calcul","Monsieur/Madame souhaite savoir comment sa pension est calculée à partir de ses points."],
+["Calcul de la pension","Majoration plusieurs enfants","Monsieur/Madame souhaite savoir s'il/elle peut bénéficier d'une majoration pour avoir élevé plusieurs enfants."],
+["Carrière","Sans justificatifs","Monsieur/Madame souhaite savoir comment signaler une période manquante en l'absence de justificatifs."],
+["Carrière","Justificatifs de carrière","Monsieur/Madame dispose de justificatifs et souhaite les transmettre pour régulariser sa carrière."],
+["Carrière","Apprentissage ou stage","Monsieur/Madame s'interroge sur la prise en compte d'une période d'apprentissage ou de stage."],
+["Carrière","Service national","Monsieur/Madame s'interroge sur la prise en compte du service national."],
+["Carrière","Congé parental","Monsieur/Madame s'interroge sur la prise en compte d'un congé parental."],
+["Carrière","Liste des employeurs","Monsieur/Madame souhaite connaître la liste des employeurs enregistrés sur sa carrière."],
+["Espace personnel","Vérification d'identité","Monsieur/Madame rencontre une difficulté avec la vérification de son identité lors de la connexion."],
+["Espace personnel","Adresse du site","Monsieur/Madame souhaite connaître l'adresse du site de son espace personnel."],
+["Espace personnel","Application mobile","Monsieur/Madame rencontre une difficulté avec l'application mobile."],
+["Espace personnel","Supprimer son compte","Monsieur/Madame souhaite supprimer son espace personnel."],
+["Espace personnel","Notifications","Monsieur/Madame souhaite modifier ses préférences de notification."],
+["Attestations","Non-paiement","Monsieur/Madame souhaite obtenir une attestation de non-paiement."],
+["Attestations","Attestation pour l'étranger","Monsieur/Madame souhaite obtenir une attestation destinée à un organisme étranger."],
+["Attestations","Récapitulatif annuel","Monsieur/Madame souhaite obtenir le récapitulatif annuel de ses pensions versées."],
+["Attestations","Net imposable","Monsieur/Madame souhaite connaître le montant net imposable de sa pension."],
+["Changement de situation","Situation professionnelle","Monsieur/Madame nous informe d'un changement de situation professionnelle."],
+["Changement de situation","Établissement de santé","Monsieur/Madame nous informe de son entrée en établissement de santé ou d'hébergement."],
+["Changement de situation","Compte joint","Monsieur/Madame souhaite faire verser sa pension sur un compte joint."],
+["Changement de situation","Domiciliation fiscale","Monsieur/Madame nous informe d'un changement de domiciliation fiscale."],
+["Réclamations","Délai de réponse","Monsieur/Madame s'étonne du délai de réponse à sa dernière demande."],
+["Réclamations","Informations contradictoires","Monsieur/Madame signale avoir reçu des informations contradictoires de nos services."],
+["Réclamations","Courrier tardif","Monsieur/Madame indique avoir reçu un courrier tardivement."],
+["Réclamations","Qualité d'accueil","Monsieur/Madame fait part de son insatisfaction concernant l'accueil téléphonique."],
+["Réclamations","Difficulté à nous joindre","Monsieur/Madame indique avoir eu des difficultés à joindre nos services."],
+["Fin d'appel","Demande enregistrée","La demande de l'assuré a été enregistrée dans son dossier."],
+["Fin d'appel","Duplicata enregistré","Une demande de duplicata a été enregistrée."],
+["Fin d'appel","Attestation enregistrée","Une demande d'attestation a été enregistrée."],
+["Fin d'appel","Canaux de contact","L'assuré a été informé des différents moyens de contacter nos services."],
+["Fin d'appel","Délai de réception","L'assuré a été informé du délai de réception indicatif du document."],
+["Fin d'appel","Impossible sans pièce","L'assuré a été informé que la demande ne peut pas aboutir sans pièce complémentaire."],
+["Fin d'appel","Référent reprendra contact","Un conseiller référent reprendra contact avec l'assuré."],
+["Fin d'appel","Échange clôturé","L'échange a été clôturé après remerciements de l'assuré."],
+["Fin d'appel","Questions traitées","Toutes les questions de l'assuré ont été traitées."],
+["Situations particulières","Coupé par l'assuré","Communication interrompue à l'initiative de l'assuré."],
+["Situations particulières","Silence prolongé","Silence prolongé de l'assuré : appel clôturé après relance."],
+["Situations particulières","Souhaite réfléchir","L'assuré souhaite réfléchir et recontactera nos services."],
+["Situations particulières","Contexte de deuil","L'assuré est dans un contexte de deuil : l'échange a été mené avec attention."],
+["Situations particulières","Assuré pressé","L'assuré indique manquer de temps : l'essentiel a été communiqué."],
+["Situations particulières","Appel par erreur","Appel passé par erreur."],
+["Situations particulières","À confirmer","Informations à confirmer auprès du service compétent avant retour à l'assuré."],
+["Situations particulières","Forte inquiétude","L'assuré exprime une forte inquiétude : les informations ont été rappelées de façon claire."]
+].map(p=>({c:p[0],l:p[1],t:p[2],own:false}));
+const ORDER=["Début d'appel", "À compléter", "Avant la retraite", "Suivi de dossier", "Documents manquants", "Demande de retraite", "Départs particuliers", "Paiement", "Calcul de la pension", "Carrière", "Carrières mixtes et étranger", "Réversion et décès", "Cumul et reprise d'activité", "Fiscalité et prélèvements", "Aides et difficultés", "Attestations", "Espace personnel", "Accessibilité", "Changement de situation", "Mandataire et tiers", "Réclamations", "Contestation et recours", "Sécurité et données", "Rendez-vous et contacts", "Rappel et suivi interne", "Appels sortants", "Employeurs et cotisations", "Hors périmètre", "Fin d'appel", "Situations particulières"];
+BASE.push(...EXTRA);
+BASE.sort((a,b)=>ORDER.indexOf(a.c)-ORDER.indexOf(b.c));
+
+const K="girco_v2";
+let S={custom:[],favs:[],recent:[],memo:""};
+try{S=Object.assign(S,JSON.parse(localStorage.getItem(K))||{})}catch(e){}
+function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){toast("Enregistrement local indisponible.")}}
+let cur="Tout",lastList=[];
+const $=id=>document.getElementById(id);
+const all=()=>BASE.concat(S.custom.map(p=>({...p,own:true})));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function civ(s){
+ const v=$("civ").value;if(v==="n")return s;
+ const M=v==="m";
+ const r=s.replace(/Monsieur\/Madame/g,M?"Monsieur":"Madame").replace(/qu'il\/elle/g,M?"qu'il":"qu'elle").replace(/\bil\/elle\b/g,M?"il":"elle");
+ if(M)return r;
+ return r.replace(/Assuré orienté/g,"Assurée orientée")
+  .replace(/([Aa]ssuré)(?!e)(\s+(?:a été|est|sera)\s+)(\p{L}+é)(?!\p{L})/gu,"$1e$2$3e")
+  .replace(/([Aa]ssuré)(?!e)/g,"$1e");
+}
+function toast(m){const t=$("toast");t.textContent=m;t.style.display="block";clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display="none",1500)}
+function copy(s,msg){
+ const fb=()=>{const a=document.createElement("textarea");a.value=s;document.body.appendChild(a);a.select();try{document.execCommand("copy");toast(msg)}catch(e){toast("Copie impossible")}a.remove()};
+ if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(s).then(()=>toast(msg)).catch(fb);else fb();
+}
+function hl(s,q){const e=esc(s);if(!q)return e;const r=new RegExp("("+q.replace(/[.*+?^${}()|[\]\\]/g,"\\$&").replace(/[<>&"']/g,"")+")","gi");return e.replace(r,"<mark>$1</mark>")}
+function render(){
+ const q=$("search").value.trim(),ql=q.toLocaleLowerCase("fr"),A=all();
+ const cats=[...new Set(A.map(p=>p.c))];
+ const favs=A.filter(p=>S.favs.includes(p.t));
+ const tabs=["Tout"].concat(favs.length?["★ Favoris"]:[],cats);
+ if(!tabs.includes(cur))cur="Tout";
+ $("nav").innerHTML=tabs.map(t=>{const n=t==="Tout"?A.length:t==="★ Favoris"?favs.length:A.filter(p=>p.c===t).length;
+  return `<button class="${t===cur?"on":""}" data-c="${esc(t)}">${esc(t)}<small>${n}</small></button>`}).join("");
+ $("cats").innerHTML=cats.map(c=>`<option value="${esc(c)}">`).join("");
+ let L=A.filter(p=>(cur==="Tout"||(cur==="★ Favoris"?S.favs.includes(p.t):p.c===cur))&&(!ql||(p.c+" "+p.l+" "+p.t).toLocaleLowerCase("fr").includes(ql)));
+ lastList=L;$("count").textContent=L.length+" phrase(s)";
+ let out="",last="";
+ L.forEach(p=>{
+  if(cur==="Tout"&&p.c!==last){out+=`<div class="cat">${esc(p.c)}</div>`;last=p.c}
+  const i=A.indexOf(p),f=S.favs.includes(p.t);
+  out+=`<div class="row"><div class="txt" data-copy="${i}" title="Cliquer pour copier"><div class="lab">${hl(p.l,q)}</div><div>${hl(civ(p.t),q)}</div></div>
+  <div class="btns"><button class="ok" data-copy="${i}">Copier</button><button data-add="${i}" title="Ajouter à ma note">+</button><button class="ghost" data-fav="${i}" title="Favori">${f?"★":"☆"}</button>${p.own?`<button class="ghost" data-del="${i}" title="Supprimer">×</button>`:""}</div></div>`;
+ });
+ $("list").innerHTML=out||'<div class="empty">Aucune phrase trouvée.</div>';
+ renderRecent();
+}
+document.addEventListener("click",e=>{
+ const b=e.target.closest("[data-c],[data-copy],[data-add],[data-fav],[data-del],[data-fix]");if(!b)return;
+ const A=all(),d=b.dataset;
+ if(d.fix!==undefined){
+  const n=$("note"),m=spellData.ms[d.fix];
+  if(n.value!==spellData.txt){toast("La note a changé : relance la vérification");return}
+  n.value=spellData.txt.slice(0,m.offset)+d.r+spellData.txt.slice(m.offset+m.length);
+  checkSpelling(false);return}
+ if(d.c!==undefined){cur=d.c;render()}
+ else if(d.copy!==undefined)doCopy(A[d.copy]);
+ else if(d.add!==undefined){const n=$("note"),p=A[d.add];if(n.value===lastPrefix)n.value="";n.value+=(n.value&&!n.value.endsWith("\n")?"\n":"");const st=n.value.length;n.value+=civ(p.t)+"\n";n.scrollTop=n.scrollHeight;touch(p.t);toast(nextField(n,st)?"Ajoutée : complète le champ [ ] (Tab = suivant)":"Ajoutée à la note")}
+ else if(d.fav!==undefined){const t=A[d.fav].t;S.favs=S.favs.includes(t)?S.favs.filter(x=>x!==t):S.favs.concat(t);save();render()}
+ else if(d.del!==undefined){const p=A[d.del];if(confirm("Supprimer cette phrase ?")){S.custom=S.custom.filter(x=>x.t!==p.t||x.l!==p.l);S.favs=S.favs.filter(x=>x!==p.t);save();render()}}
+});
+let spellData={ms:[],txt:""},spellAsked=false;
+async function checkSpelling(ask){
+ const box=$("spell"),txt=$("note").value;
+ if(!txt.trim()){toast("La note est vide");return}
+ if(ask&&!spellAsked){
+  if(!confirm("Le texte de la note va être envoyé au service en ligne LanguageTool.\nVérifie qu'il ne contient aucune donnée personnelle d'assuré. Continuer ?"))return;
+  spellAsked=true}
+ box.innerHTML='<div class="sub">Vérification en cours…</div>';
+ try{
+  const r=await fetch("https://api.languagetool.org/v2/check",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams({text:txt,language:"fr",level:"default"})});
+  if(!r.ok)throw new Error(r.status);
+  const ms=(await r.json()).matches;
+  spellData={ms,txt};
+  box.innerHTML=ms.length?ms.map((m,k)=>`<div class="iss"><div><mark>${esc(txt.substr(m.offset,m.length))}</mark> ${esc(m.message)}</div>${m.replacements.slice(0,3).map(x=>`<button data-fix="${k}" data-r="${esc(x.value)}">${esc(x.value)}</button>`).join("")}</div>`).join(""):'<div class="sub" style="color:var(--ok);font-weight:600">Aucune faute détectée ✓</div>';
+ }catch(e){box.innerHTML='<div class="sub" style="color:var(--warn)">Vérification impossible : pas de connexion, ou limite du service atteinte. Réessaie dans une minute.</div>'}
+}
+const FIELD=/\[[^\]]*\]/;
+function copyNote(){const v=$("note").value.trim();
+ if(!v||v===lastPrefix.trim()){toast("La note est vide");return}
+ if(FIELD.test(v)&&!confirm("Il reste des champs [ ] à compléter dans la note. Copier quand même ?"))return;
+ copy(v,"Note copiée !")}
+function touch(t){S.recent=[t].concat(S.recent.filter(x=>x!==t)).slice(0,8);save();renderRecent()}
+function doCopy(p){touch(p.t);copy(civ(p.t),FIELD.test(p.t)?"Copiée : pense à compléter les [ ]":"Phrase copiée !")}
+function renderRecent(){const A=all(),r=S.recent.map(t=>A.findIndex(p=>p.t===t)).filter(i=>i>=0).slice(0,6);
+ $("recent").innerHTML=r.length?'<span class="sub">Récentes :</span>'+r.map(i=>`<button data-copy="${i}" title="${esc(civ(A[i].t))}">${esc(A[i].l)}</button>`).join(""):""}
+function nextField(n,from){const m=/\[[^\]]*\]/g;m.lastIndex=from;const r=m.exec(n.value);if(!r)return false;n.focus();n.setSelectionRange(r.index,r.index+r[0].length);return true}
+function schema(){const n=$("note");
+ if(n.value.includes("Infos données :")){toast("Le schéma est déjà présent");return}
+ const fresh=n.value===lastPrefix;
+ if(fresh)n.value="Motif : "+n.value;
+ const pos=n.value.length;
+ n.value+="\nInfos données : \nAction réalisée : \nSuite : ";
+ n.focus();n.setSelectionRange(fresh?pos:n.value.length,fresh?pos:n.value.length)}
+let tw=null;
+function openTeams(){
+ if(tw&&!tw.closed){tw.focus();return}
+ const w=Math.min(560,Math.round(screen.availWidth*0.35)),h=screen.availHeight,l=(screen.availLeft||0)+screen.availWidth-w;
+ tw=window.open("https://teams.microsoft.com/","teams_side",`popup=yes,width=${w},height=${h},left=${l},top=${screen.availTop||0}`);
+ if(!tw)toast("Fenêtre bloquée : autorise les pop-ups pour cette page");
+}
+let tSec=0,tInt=null;
+function showClock(){$("clock").textContent=Math.floor(tSec/60)+":"+String(tSec%60).padStart(2,"0")}
+function toggleClock(){if(tInt){clearInterval(tInt);tInt=null;$("tgl").textContent="▶"}else{tInt=setInterval(()=>{tSec++;showClock()},1000);$("tgl").textContent="⏸"}}
+function resetClock(){clearInterval(tInt);tInt=null;tSec=0;$("tgl").textContent="▶";showClock()}
+$("note").addEventListener("keydown",e=>{const n=$("note");if(e.key==="Tab"&&!e.shiftKey&&!e.ctrlKey&&!e.altKey&&nextField(n,n.selectionEnd))e.preventDefault()});
+$("search").addEventListener("keydown",e=>{
+ if(e.key==="Enter"&&$("search").value.trim()&&lastList.length){e.preventDefault();doCopy(lastList[0])}
+ else if(e.key==="Escape"){$("search").value="";render()}});
+document.addEventListener("keydown",e=>{
+ const tg=(e.target.tagName||"").toLowerCase(),typing=tg==="input"||tg==="textarea"||tg==="select";
+ if(e.key==="/"&&!typing){e.preventDefault();$("search").focus();$("search").select()}
+ else if(e.key==="F2"){e.preventDefault();const n=$("note");n.focus();n.setSelectionRange(n.value.length,n.value.length)}
+ else if(e.key==="Enter"&&e.ctrlKey){e.preventDefault();copyNote()}});
+const PREFIX="Monsieur/Madame nous contacte pour ";
+let lastPrefix="";
+function resetNote(focus){const n=$("note");document.querySelectorAll(".chk input").forEach(c=>c.checked=false);lastPrefix=civ(PREFIX);n.value=lastPrefix;if(focus){n.focus();n.setSelectionRange(n.value.length,n.value.length)}}
+function clearNote(){resetClock();resetNote(true)}
+function onCiv(){const n=$("note");if(n.value===lastPrefix)resetNote(false);render()}
+function addPhrase(){const c=$("nc").value.trim(),l=$("nl").value.trim(),t=$("np").value.trim();
+ if(!c||!l||!t){toast("Remplis les trois champs");return}
+ S.custom.push({c,l,t});save();["nc","nl","np"].forEach(i=>$(i).value="");render();toast("Phrase ajoutée")}
+function resetCustom(){if(confirm("Supprimer toutes tes phrases personnelles ?")){S.custom=[];save();render()}}
+function exportData(){
+ const b=new Blob(["\ufeff"+all().map(p=>[p.c,p.l,p.t].join("\t")).join("\r\n")],{type:"text/tab-separated-values;charset=utf-8"});
+ const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="phrases_crc_girco.tsv";a.click();URL.revokeObjectURL(a.href)}
+$("search").addEventListener("input",render);$("civ").addEventListener("change",onCiv);
+resetNote(false);
+$("memo").value=S.memo||"";showClock();
+render();
+</script>
+</body>
+</html>
